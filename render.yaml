@@ -1,0 +1,21 @@
+# Blueprint de Render: API en plan Free con la base en Neon (Postgres gratis que no expira).
+services:
+  - type: web
+    name: api-tickets
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        sync: false # cadena de conexión directa de Neon
+      - key: JWT_SECRET
+        generateValue: true # Render genera un valor aleatorio de 256 bits
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

@@ -186,12 +186,33 @@ app/
   deps.py          # usuario actual y verificación de roles
   routers/         # auth, users, tickets, metrics
 alembic/           # migraciones
-scripts/           # create_admin
+scripts/           # create_admin y start.sh (arranque del contenedor)
+render.yaml        # despliegue en Render
 tests/             # pytest
 ```
 
+## Despliegue (gratis)
+
+La API corre en **Render** (plan Free, desde el `Dockerfile`) y la base en **Neon** (Postgres Free). Se usa Neon porque el Postgres gratis de Render expira a los 30 días; el de Neon no.
+
+Lo que ya hace el repo:
+
+- `render.yaml`: Blueprint con el servicio web, `/health` como health check y las variables de entorno.
+- `scripts/start.sh`: aplica las migraciones, crea el admin si existen `ADMIN_EMAIL` y `ADMIN_PASSWORD`, y arranca uvicorn en `$PORT`.
+- `app/config.py`: acepta la URL de Neon tal cual (`postgresql://...`) y la cambia al driver psycopg.
+
+Pasos:
+
+1. En [Neon](https://neon.com) crea un proyecto (Postgres 17, región AWS US East 1) y copia la cadena de conexión **directa** (sin "pooled").
+2. En [Render](https://render.com) elige **New > Blueprint** y conecta este repo. Render lee `render.yaml`.
+3. Llena las variables que pide: `DATABASE_URL` (la de Neon), `ADMIN_EMAIL` y `ADMIN_PASSWORD`. `JWT_SECRET` la genera Render.
+4. Al terminar el deploy, abre `https://<tu-servicio>.onrender.com/docs`.
+
+Límites del plan Free: la API se duerme tras 15 minutos sin tráfico y la primera petición tarda cerca de un minuto en despertarla. Neon suspende la base tras 5 minutos sin uso y despierta sola.
+
+Con `autoDeployTrigger: checksPass`, cada push a `main` se despliega solo si el CI pasa.
+
 ## Siguientes pasos
 
-- Frontend en React + Vite que consuma esta API.
-- Despliegue: API en Render o Railway, base en Neon y frontend en Vercel.
+- Frontend en React + Vite que consuma esta API, desplegado en Vercel.
 - Refresh tokens y rate limiting en el login.

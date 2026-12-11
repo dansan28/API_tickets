@@ -16,5 +16,5 @@ RUN pip install --no-deps . && useradd --create-home appuser
 USER appuser
 
 EXPOSE 8000
-# Aplica migraciones y arranca la API.
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+# Migraciones, admin inicial opcional y servidor en $PORT (8000 por defecto).
+CMD ["sh", "scripts/start.sh"]
